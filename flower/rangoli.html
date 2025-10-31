@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drawing</title>
+    <style>
+        body,
+html {
+	margin: 0;
+	padding: 0;
+	min-height: 100vh;
+	display: grid;
+	place-items: center;
+	background: #000; 
+	overflow: hidden;
+}
+canvas {
+	aspect-ratio: 320/180;
+	width: 100vw;
+	background-color: #000;
+	image-rendering: high-quality;
+}
+:fullscreen {
+	background-color: #000;
+}
+
+    </style>
+</head>
+<body>
+    
+    <script>
+        "use strict";
+
+// Create the canvas
+const canvas = document.createElement("canvas");
+// set dimentions of the canvas
+const w = (canvas.width = 1920);
+const h = (canvas.height = 1080);
+// get the context of the canvas (CanvasRenderingContext2D)
+const ctx = canvas.getContext("2d");
+// Set font and size
+ctx.font = "1cm arial";
+
+// Attach the canvas to the body, you can also use document.appendChild
+document.body.prepend(canvas);
+
+// Toggle fullscreen on click
+canvas.onclick = (e) =>
+	document.fullscreenElement
+		? document.exitFullscreen()
+		: canvas.requestFullscreen();
+
+// Restart the animation/rendering when space is pressed
+onkeydown = (e) => {
+	if (Y >= h && e.code === "Space") {
+		ctx.clearRect(0, 0, w, h);
+		Y = 0;
+		animate();
+	}
+};
+
+// Magic recursive fractal function : pretty standard julia fractal function
+const f = (X, Y, n = 128) =>
+	X * X + Y * Y < n ? f(X * X - Y * Y - 0.8, 2 * X * Y - 0.2, --n) : n / 128;
+
+// Magic color function : Custom function to render the color of each pixel
+const cF = (s) => `hsl(${s * 90 - 200},${200 - s * 200}%,${(1 - s) * 99}%)`;
+// Variable to track the scanline (Y position)
+let Y = 0;
+// Scalar variable, used to calculate the color of each pixels
+let s = 0;
+
+// Main animation
+function animate() {
+	for (let X = 0; X < w; X++) {
+		// Set the scale/zoom of the fractal image (pr pixel)
+		s = f(X / 600 - 1.6, Y / 600 - 0.9);
+
+		// Set til fillcolor
+		ctx.fillStyle = cF(s); 
+
+		// create a flame like animation: plain scanline animation vould be:
+		// ctx.fillRect(X, Y, 1, 1);
+		ctx.fillRect(X, h - Y, 1, -((1 + s) ** 8));
+	}
+	// No need to keep animating afte the image is renderes
+	// I use setTimeout in stead of requestAnimationFrame to
+	// have the fastest animation as posible, this means the animation
+	// is hardware dependant (cpu speed insted of screen refresh rate)
+	if (Y++ < h) return setTimeout(animate);
+
+	// When the image is done print a message on screen
+	ctx.fillStyle = "#fff"; // css hex shorthand for white
+	ctx.fillText("Feel the Song 💖💗🥰💞", 50, 70);
+}
+
+// Start the animation
+animate();
+
+    </script>
+
+</body>
+</html>
